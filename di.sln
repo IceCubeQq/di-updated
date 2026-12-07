@@ -1,6 +1,19 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "di", "FractalPainter/di.csproj", "{4B70F6B3-5C20-40D2-BFC9-D95C18D65DD6}"
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12412.261
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "di", "FractalPainter\di.csproj", "{4B70F6B3-5C20-40D2-BFC9-D95C18D65DD6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudContainer", "TagsCloudContainer\TagsCloudContainer.csproj", "{2918277E-3509-4B24-B9ED-79F1F513DB66}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudContainer.Tests", "TagsCloudContainer.Tests\TagsCloudContainer.Tests.csproj", "{4B7A6C1D-864D-4F4D-9CD5-F2723A58E8F4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudVisualization", "..\tdd\cs\TagsCloudVisualization\TagsCloudVisualization.csproj", "{2997B5E1-8DF1-4F03-784F-35ABA31DDC9F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudVisualization.Demo", "..\tdd\cs\TagsCloudVisualization.Demo\TagsCloudVisualization.Demo.csproj", "{59205B21-AFC0-48C1-902F-85ED6EA98840}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudVisualization.Tests", "..\tdd\cs\TagsCloudVisualization.Tests\TagsCloudVisualization.Tests.csproj", "{3067F687-55AD-2FF9-77D2-D2F93FE7B0F5}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -12,5 +25,31 @@ Global
 		{4B70F6B3-5C20-40D2-BFC9-D95C18D65DD6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4B70F6B3-5C20-40D2-BFC9-D95C18D65DD6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4B70F6B3-5C20-40D2-BFC9-D95C18D65DD6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2918277E-3509-4B24-B9ED-79F1F513DB66}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2918277E-3509-4B24-B9ED-79F1F513DB66}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2918277E-3509-4B24-B9ED-79F1F513DB66}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2918277E-3509-4B24-B9ED-79F1F513DB66}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4B7A6C1D-864D-4F4D-9CD5-F2723A58E8F4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4B7A6C1D-864D-4F4D-9CD5-F2723A58E8F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4B7A6C1D-864D-4F4D-9CD5-F2723A58E8F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4B7A6C1D-864D-4F4D-9CD5-F2723A58E8F4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2997B5E1-8DF1-4F03-784F-35ABA31DDC9F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2997B5E1-8DF1-4F03-784F-35ABA31DDC9F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2997B5E1-8DF1-4F03-784F-35ABA31DDC9F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2997B5E1-8DF1-4F03-784F-35ABA31DDC9F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{59205B21-AFC0-48C1-902F-85ED6EA98840}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{59205B21-AFC0-48C1-902F-85ED6EA98840}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{59205B21-AFC0-48C1-902F-85ED6EA98840}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{59205B21-AFC0-48C1-902F-85ED6EA98840}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3067F687-55AD-2FF9-77D2-D2F93FE7B0F5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3067F687-55AD-2FF9-77D2-D2F93FE7B0F5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3067F687-55AD-2FF9-77D2-D2F93FE7B0F5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3067F687-55AD-2FF9-77D2-D2F93FE7B0F5}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {A44C0D3E-5460-4E61-AC08-46694EF6D2A2}
 	EndGlobalSection
 EndGlobal
