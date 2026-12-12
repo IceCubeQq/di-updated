@@ -9,26 +9,29 @@ public class TagCloudGenerator
     private const int MaxWordsCount = 100;
     private const int FontSizeMultiplier = 50;
 
-    private readonly IWordSource wordSource;
+    private readonly ITextSource textSource;
+    private readonly IWordsSplitter wordsSplitter;
     private readonly IEnumerable<IWordFilter> filters;
     private readonly IPainter painter;
     private readonly ICircularCloudLayouter layouter;
 
     public TagCloudGenerator(
-        IWordSource wordSource,
+        ITextSource textSource,
+        IWordsSplitter wordsSplitter,
         IEnumerable<IWordFilter> filters,
         IPainter painter,
         ICircularCloudLayouter layouter)
     {
-        this.wordSource = wordSource;
+        this.textSource = textSource;
+        this.wordsSplitter = wordsSplitter;
         this.filters = filters;
         this.painter = painter;
         this.layouter = layouter;
     }
 
-    public Bitmap Generate(string inputPath, int width, int height, Font font)
+    public Bitmap Generate(int width, int height, Font font)
     {
-        var frequency = CalculateFrequencies(inputPath);
+        var frequency = CalculateFrequencies();
 
         if (frequency.Count == 0)
             throw new InvalidOperationException("No valid words found in the source");
@@ -36,15 +39,22 @@ public class TagCloudGenerator
         return DrawCloud(frequency, width, height, font);
     }
 
-    private Dictionary<string, int> CalculateFrequencies(string inputPath)
+    private Dictionary<string, int> CalculateFrequencies()
     {
-        var words = wordSource.GetWords(inputPath)
-            .Select(w => w.ToLowerInvariant())
-            .Where(w => filters.All(f => f.IsValid(w)))
-            .ToList();
+        var lines = textSource.GetLines();
+        var frequencies = new Dictionary<string, int>();
 
-        return words.GroupBy(w => w)
-            .ToDictionary(g => g.Key, g => g.Count())
+        foreach (var word in wordsSplitter.Split(lines))
+        {
+            var normalizedWord = word.ToLowerInvariant();
+
+            if (!filters.All(f => f.IsValid(normalizedWord)))
+                continue;
+
+            frequencies[normalizedWord] = frequencies.GetValueOrDefault(normalizedWord) + 1;
+        }
+
+        return frequencies
             .OrderByDescending(x => x.Value)
             .Take(MaxWordsCount)
             .ToDictionary(x => x.Key, x => x.Value);
