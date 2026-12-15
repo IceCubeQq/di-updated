@@ -1,8 +1,8 @@
 ﻿using System.Drawing;
 using System.Drawing.Imaging;
-using TagsCloudContainer.Abstractions;
+using TagsCloudContainer.Core.Abstractions;
 
-namespace TagsCloudContainer.Saver;
+namespace TagsCloudContainer.Core.Saver;
 
 public class PngImageSaver : IImageSaver
 {

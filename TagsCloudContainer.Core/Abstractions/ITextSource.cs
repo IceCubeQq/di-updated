@@ -1,6 +1,6 @@
-﻿namespace TagsCloudContainer.Abstractions;
+﻿namespace TagsCloudContainer.Core.Abstractions;
 
 public interface ITextSource
 {
-    IEnumerable<string> GetLines();
+    IEnumerable<string> GetLines(string path);
 }

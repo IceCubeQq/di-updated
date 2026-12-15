@@ -1,38 +1,30 @@
 ﻿using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
-using TagsCloudContainer.Abstractions;
+using TagsCloudContainer.Core.Abstractions;
 
-namespace TagsCloudContainer.WordSources;
+namespace TagsCloudContainer.Core.WordSources;
 
 public class FileTextSource : ITextSource
 {
-    private readonly string path;
+    private readonly Dictionary<string, ITextSource> sources;
 
-    public FileTextSource(string path)
+    public FileTextSource(DocTextSource docSource, TxtTextSource txtSource)
     {
-        this.path = path;
+        sources = new Dictionary<string, ITextSource>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["docx"] = docSource,
+            ["doc"] = docSource,
+            ["txt"] = txtSource,
+        };
     }
 
-    public IEnumerable<string> GetLines()
+    public IEnumerable<string> GetLines(string path)
     {
-        if (path.EndsWith(".docx", StringComparison.OrdinalIgnoreCase))
-        {
-            using var wordDocument = WordprocessingDocument.Open(path, false);
-            var body = wordDocument.MainDocumentPart?.Document.Body;
+        var extension = Path.GetExtension(path).TrimStart('.');
 
-            if (body == null) yield break;
+        if (sources.TryGetValue(extension, out var source))
+            return source.GetLines(path);
 
-            foreach (var paragraph in body.Descendants<Paragraph>())
-            {
-                yield return paragraph.InnerText;
-            }
-        }
-        else
-        {
-            foreach (var line in File.ReadLines(path))
-            {
-                yield return line;
-            }
-        }
+        throw new NotSupportedException($"File format '.{extension}' is not supported");
     }
 }

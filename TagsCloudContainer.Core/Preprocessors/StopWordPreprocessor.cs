@@ -1,10 +1,10 @@
-﻿using TagsCloudContainer.Abstractions;
+﻿using TagsCloudContainer.Core.Abstractions;
 
-namespace TagsCloudContainer.Filters;
+namespace TagsCloudContainer.Core.Preprocessors;
 
-public class StopWordFilter : IWordFilter
+public class StopWordPreprocessor : IWordsPreprocessor
 {
-    private readonly HashSet<string> _stopWords = new()
+    private readonly HashSet<string> stopWords = new()
     {
         "а", "без", "бы", "было", "в", "ваш", "вдруг", "весь", "во", "вот", "все", "вся", "вы", "да", "даже", "для",
         "до", "его", "ее", "ему", "если", "еще", "же", "за", "и", "из", "или", "их", "к", "как", "когда", "либо",
@@ -13,5 +13,12 @@ public class StopWordFilter : IWordFilter
         "твой", "то", "тот", "только", "ты", "у", "через", "что", "чтобы", "этот", "я",
     };
 
-    public bool IsValid(string word) => !_stopWords.Contains(word);
+    public IEnumerable<string> Prepare(IEnumerable<string> words)
+    {
+        foreach (var word in words)
+        {
+            if (!stopWords.Contains(word))
+                yield return word;
+        }
+    }
 }

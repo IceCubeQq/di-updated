@@ -1,10 +1,11 @@
 ﻿using System.Drawing;
-using TagsCloudContainer.Abstractions;
+using TagsCloudContainer.Core.Abstractions;
 
-namespace TagsCloudContainer.Painters;
+namespace TagsCloudContainer.Core.Painters;
 
 public class RandomColorPainter : IPainter
 {
+    public string Name => "Random";
     public Color GetColor(int frequency, int maxFrequency)
     {
         return Color.FromArgb(

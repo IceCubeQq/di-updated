@@ -1,37 +1,32 @@
-# Dependency Injection Container
+Примеры команд:
+1) Примерно равные количества слов
+.\run.bat -i Examples/Documents/input_equal.txt -o Examples/Images/cloud_1_equal.png -w 1000 -h 800 --painter random
+![Cloud 1](Examples/Images/cloud_1_equal.png)
 
-DI-контейнеры используется во многих команд Контура для управления зависимостями с соблюдением Dependency Inversion Principle.
+2) Большая разница в количестве слов
+.\run.bat -i Examples/Documents/input_dominant.txt -o Examples/Images/cloud_2_dominant.png -w 1200 -h 1000 --painter gradient
+![Cloud 2](Examples/Images/cloud_2_dominant.png)
 
-Пройдя блок, ты научишься конфигурировать и использовать контейнер в типовых ситуациях, в частности в нетривиальных. А также поймешь, как контейнер использовать не нужно.
+3) Множество скучных слов
+.\run.bat -i Examples/Documents/input_boring.txt -o Examples/Images/cloud_3_boring.png -w 1000 -h 800 --painter random
+![Cloud 3](Examples/Images/cloud_3_boring.png)
 
-Все это на примере контейнера Ninject, но полученные знания будут применимы и к другим контейнерам с точностью до нюансов синтаксиса.
+4) Явное указание цвета
+.\run.bat -i Examples/Documents/input_equal.txt -o Examples/Images/cloud_4_red.png -w 1000 -h 800 --color Red
+![Cloud 4](Examples/Images/cloud_4_red.png)
 
+5) Расширение .docx
+.\run.bat -i Examples/Documents/document.docx -o Examples/Images/cloud_5_docx.png -w 1200 -h 800 --painter gradient
+![Cloud 5](Examples/Images/cloud_5_docx.png)
 
-## Необходимые знания
+6) Другой шрифт
+.\run.bat -i Examples/Documents/input_dominant.txt -o Examples/Images/cloud_6_font.png -w 1200 -h 800 --font "Times New Roman" --painter gradient
+![Cloud 6](Examples/Images/cloud_6_font.png)
 
-Понадобится знание C#
+7) Текст прозой .txt
+.\run.bat -i Examples/Documents/story.txt -o Examples/Images/cloud_7_prose_txt.png -w 1200 -h 800 --painter random
+![Cloud 7](Examples/Images/cloud_7_prose_txt.png)
 
-Рекомендуется пройти блоки [SOLID](https://github.com/kontur-courses/solid-design) и [Тестирование](https://github.com/kontur-courses/testing)
-
-
-## Самостоятельная подготовка
-
-Посмотри видеолекцию про [DI-контейнеры](https://ulearn.me/Course/cs2/Probliematika_69a66629-787b-4ef6-932b-25bafe6a4467) (~1.5 часов)
-
-Практику выполнять не нужно.
-
-
-## Очная встреча
-
-~ 4.5 часа
-
-
-## Закрепление материала
-
-1. Выполни задание [TagsCloudContainer](HomeExercise.md)
-
-2. Спецзадание __Death Injection__  
-   Найди в своем проекте интересные места, которые сильно расходятся с идеями из видеолекций. Либо наоборот иллюстрируют и дополняют эти   идеи. Обрати внимание на:
-    - Нарушение явного управления зависимостями / Dependency Injection. Чем это было обосновано, какую выгоду получили?
-    - Активное, нестандартное, хитрое использование DI-контейнера. Чему могли бы научиться на этом примере другие?
-    - Проекты, в которых есть сборка сложного графа зависимостей, но DI-контейнера нет. Почему нет? Есть ли причины его не использовать?
+8) Текст прозой .docx
+.\run.bat -i Examples/Documents/story.docx -o Examples/Images/cloud_8_prose_docx.png -w 1200 -h 800 --painter gradient
+![Cloud 8](Examples/Images/cloud_8_prose_docx.png)

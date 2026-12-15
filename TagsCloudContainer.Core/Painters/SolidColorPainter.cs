@@ -1,11 +1,12 @@
 ﻿using System.Drawing;
-using TagsCloudContainer.Abstractions;
+using TagsCloudContainer.Core.Abstractions;
 
-namespace TagsCloudContainer.Painters;
+namespace TagsCloudContainer.Core.Painters;
 
 public class SolidColorPainter : IPainter
 {
     private readonly Color color;
+    public string Name => "Solid";
 
     public SolidColorPainter(Color color)
     {

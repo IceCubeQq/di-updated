@@ -4,14 +4,13 @@ using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Moq;
 using System.Drawing;
-using TagsCloudContainer.Abstractions;
-using TagsCloudContainer.Filters;
-using TagsCloudContainer.Painters;
-using TagsCloudContainer.Saver;
-using TagsCloudContainer.WordSources;
-using TagsCloudVisualization;
 using TagsCloudContainer.Core;
-
+using TagsCloudContainer.Core.Painters;
+using TagsCloudContainer.Core.Abstractions;
+using TagsCloudContainer.Core.Preprocessors;
+using TagsCloudContainer.Core.Saver;
+using TagsCloudContainer.Core.WordSources;
+using TagsCloudVisualization;
 using Color = System.Drawing.Color;
 using Font = System.Drawing.Font;
 
@@ -24,7 +23,7 @@ public class TagCloudGeneratorTests
     public void Generate_ShouldReturnBitmapOfCorrectSize()
     {
         var mockTextSource = new Mock<ITextSource>();
-        mockTextSource.Setup(x => x.GetLines()).Returns(new[] { "apple banana apple cherry" });
+        mockTextSource.Setup(x => x.GetLines(It.IsAny<string>())).Returns(new[] { "apple banana apple cherry" });
 
         var splitter = new RegexWordsSplitter();
         var mockPainter = new Mock<IPainter>();
@@ -32,12 +31,16 @@ public class TagCloudGeneratorTests
             .Returns(Color.Black);
 
         var layouter = new CircularCloudLayouter(new Point(500, 500));
-        var filters = new List<IWordFilter> { new StopWordFilter() };
+        var preprocessors = new List<IWordsPreprocessor>
+        {
+            new LowerCasePreprocessor(),
+            new StopWordPreprocessor()
+        };
 
         var generator = new TagCloudGenerator(
-            mockTextSource.Object, splitter, filters, mockPainter.Object, layouter);
+            mockTextSource.Object, splitter, preprocessors, mockPainter.Object, layouter);
 
-        var bitmap = generator.Generate(800, 600, new Font("Arial", 12));
+        var bitmap = generator.Generate("dummy.txt", 800, 600, new Font("Arial", 12));
 
         Assert.That(bitmap, Is.Not.Null);
         Assert.That(bitmap.Width, Is.EqualTo(800));
@@ -50,17 +53,17 @@ public class TagCloudGeneratorTests
     public void Generate_ShouldNormalizeWordsToLowerCase()
     {
         var mockTextSource = new Mock<ITextSource>();
-        mockTextSource.Setup(x => x.GetLines()).Returns(new[] { "Apple apple APPLE" });
+        mockTextSource.Setup(x => x.GetLines(It.IsAny<string>())).Returns(new[] { "Apple apple APPLE" });
 
         var splitter = new RegexWordsSplitter();
         var mockPainter = new Mock<IPainter>();
         var layouter = new CircularCloudLayouter(new Point(500, 500));
-        var filters = new List<IWordFilter>();
+        var preprocessors = new List<IWordsPreprocessor> { new LowerCasePreprocessor() };
 
         var generator = new TagCloudGenerator(
-            mockTextSource.Object, splitter, filters, mockPainter.Object, layouter);
+            mockTextSource.Object, splitter, preprocessors, mockPainter.Object, layouter);
 
-        var bitmap = generator.Generate(800, 600, new Font("Arial", 12));
+        var bitmap = generator.Generate("dummy.txt", 800, 600, new Font("Arial", 12));
 
         mockPainter.Verify(x => x.GetColor(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
 
@@ -71,18 +74,22 @@ public class TagCloudGeneratorTests
     public void Generate_ShouldThrowException_WhenNoValidWordsFound()
     {
         var mockTextSource = new Mock<ITextSource>();
-        mockTextSource.Setup(x => x.GetLines()).Returns(new[] { "и в на" });
+        mockTextSource.Setup(x => x.GetLines(It.IsAny<string>())).Returns(new[] { "и в на" });
 
         var splitter = new RegexWordsSplitter();
         var mockPainter = new Mock<IPainter>();
         var layouter = new CircularCloudLayouter(new Point(500, 500));
-        var filters = new List<IWordFilter> { new StopWordFilter() };
+        var preprocessors = new List<IWordsPreprocessor>
+        {
+            new LowerCasePreprocessor(),
+            new StopWordPreprocessor()
+        };
 
         var generator = new TagCloudGenerator(
-            mockTextSource.Object, splitter, filters, mockPainter.Object, layouter);
+            mockTextSource.Object, splitter, preprocessors, mockPainter.Object, layouter);
 
         Assert.Throws<InvalidOperationException>(() =>
-            generator.Generate(800, 600, new Font("Arial", 12)));
+            generator.Generate("dummy.txt", 800, 600, new Font("Arial", 12)));
     }
 
     [TestCase("и")]
@@ -91,19 +98,23 @@ public class TagCloudGeneratorTests
     [TestCase("но")]
     [TestCase("он")]
     [TestCase("я")]
-    public void StopWordFilter_ShouldReturnFalse_ForStopWords(string word)
+    public void StopWordPreprocessor_ShouldRemoveStopWords(string word)
     {
-        var filter = new StopWordFilter();
-        Assert.That(filter.IsValid(word), Is.False, $"Word '{word}' should be filtered out.");
+        var preprocessor = new StopWordPreprocessor();
+        var result = preprocessor.Prepare(new[] { word }).ToList();
+
+        Assert.That(result, Is.Empty, $"Word '{word}' should be filtered out");
     }
 
     [TestCase("программирование")]
     [TestCase("код")]
     [TestCase("данные")]
-    public void StopWordFilter_ShouldReturnTrue_ForNormalWords(string word)
+    public void StopWordPreprocessor_ShouldKeepNormalWords(string word)
     {
-        var filter = new StopWordFilter();
-        Assert.That(filter.IsValid(word), Is.True, $"Word '{word}' should be valid.");
+        var preprocessor = new StopWordPreprocessor();
+        var result = preprocessor.Prepare(new[] { word }).ToList();
+
+        Assert.That(result, Does.Contain(word), $"Word '{word}' should not be filtered out.");
     }
 
     [Test]
@@ -134,8 +145,9 @@ public class TagCloudGeneratorTests
         var tempFile = Path.GetTempFileName() + ".txt";
         File.WriteAllText(tempFile, "apple banana");
 
-        var source = new FileTextSource(tempFile);
-        var lines = source.GetLines().ToList();
+        var txtSource = new TxtTextSource();
+        var source = new FileTextSource(new DocTextSource(), txtSource);
+        var lines = source.GetLines(tempFile).ToList();
 
         Assert.That(lines, Has.Count.EqualTo(1));
         Assert.That(lines[0], Is.EqualTo("apple banana"));
@@ -158,8 +170,8 @@ public class TagCloudGeneratorTests
             );
         }
 
-        var source = new FileTextSource(tempFile);
-        var lines = source.GetLines().ToList();
+        var source = new FileTextSource(new DocTextSource(), new TxtTextSource());
+        var lines = source.GetLines(tempFile).ToList();
 
         Assert.That(lines, Has.Count.EqualTo(1));
         Assert.That(lines[0], Is.EqualTo("hello world"));
@@ -187,31 +199,22 @@ public class TagCloudGeneratorTests
     [Test]
     public void Container_ShouldResolveGeneratorWithAllDependencies()
     {
+        var settings = new GeneratorSettings
+        {
+            TextSource = "dummy.txt",
+            PainterType = "random",
+            Color = null,
+            TagCloudCenter = new Point(400, 300)
+        };
+
         var builder = new ContainerBuilder();
-        builder.RegisterCoreDependencies();
+        builder.RegisterCoreDependencies(settings);
         var container = builder.Build();
         using var scope = container.BeginLifetimeScope();
 
-        var textSource = new FileTextSource("dummy.txt");
-        var layouter = new CircularCloudLayouter(new Point(400, 300));
-
         Assert.DoesNotThrow(() =>
         {
-            var painterFactory = scope.Resolve<IPainterFactory>();
-            var selectedPainter = painterFactory.GetPainter("random");
-
-            var generator = scope.Resolve<TagCloudGenerator>(
-                new Autofac.Core.ResolvedParameter(
-                    (pi, ctx) => pi.ParameterType == typeof(ITextSource),
-                    (pi, ctx) => textSource),
-                new Autofac.Core.ResolvedParameter(
-                    (pi, ctx) => pi.ParameterType == typeof(ICircularCloudLayouter),
-                    (pi, ctx) => layouter),
-                new Autofac.Core.ResolvedParameter(
-                    (pi, ctx) => pi.ParameterType == typeof(IPainter),
-                    (pi, ctx) => selectedPainter)
-            );
-
+            var generator = scope.Resolve<TagCloudGenerator>();
             Assert.That(generator, Is.Not.Null);
             Assert.That(scope.Resolve<IImageSaver>(), Is.Not.Null);
         });
@@ -220,34 +223,29 @@ public class TagCloudGeneratorTests
     [Test]
     public void Container_ShouldResolveGenerator_WithSolidPainter()
     {
+        var settings = new GeneratorSettings
+        {
+            TextSource = "dummy.txt",
+            PainterType = "random",
+            Color = "Red",
+            TagCloudCenter = new Point(400, 300)
+        };
+
         var builder = new ContainerBuilder();
-        builder.RegisterCoreDependencies();
+        builder.RegisterCoreDependencies(settings);
         var container = builder.Build();
         using var scope = container.BeginLifetimeScope();
 
-        var textSource = new FileTextSource("dummy.txt");
-        var layouter = new CircularCloudLayouter(new Point(400, 300));
-
-        var solidPainter = new SolidColorPainter(Color.Red);
+        var painterFactory = scope.Resolve<IPainterFactory>();
+        var painter = painterFactory.GetPainter(settings.PainterType, settings.Color);
+        var color = painter.GetColor(1, 1);
 
         Assert.DoesNotThrow(() =>
         {
-            var generator = scope.Resolve<TagCloudGenerator>(
-                new Autofac.Core.ResolvedParameter(
-                    (pi, ctx) => pi.ParameterType == typeof(ITextSource),
-                    (pi, ctx) => textSource),
-                new Autofac.Core.ResolvedParameter(
-                    (pi, ctx) => pi.ParameterType == typeof(ICircularCloudLayouter),
-                    (pi, ctx) => layouter),
-                new Autofac.Core.ResolvedParameter(
-                    (pi, ctx) => pi.ParameterType == typeof(IPainter),
-                    (pi, ctx) => solidPainter)
-            );
-
+            var generator = scope.Resolve<TagCloudGenerator>();
             Assert.That(generator, Is.Not.Null);
-
-            var color = solidPainter.GetColor(1, 1);
-            Assert.That(color, Is.EqualTo(Color.Red));
         });
+
+        Assert.That(color, Is.EqualTo(Color.Red));
     }
 }

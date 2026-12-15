@@ -1,8 +1,8 @@
 ﻿using System.Drawing;
-using TagsCloudContainer.Abstractions;
-using TagsCloudContainer.Painters;
+using TagsCloudContainer.Core.Abstractions;
+using TagsCloudContainer.Core.Painters;
 
-namespace TagsCloudContainer.Factories;
+namespace TagsCloudContainer.Core.Factories;
 
 public class PainterFactory : IPainterFactory
 {
@@ -22,7 +22,7 @@ public class PainterFactory : IPainterFactory
         }
 
         var painter = painters.FirstOrDefault(p =>
-            p.GetType().Name.StartsWith(painterType, StringComparison.OrdinalIgnoreCase));
+            p.Name.Equals(painterType, StringComparison.OrdinalIgnoreCase));
 
         if (painter == null)
             throw new ArgumentException($"Unknown painter type: {painterType}");

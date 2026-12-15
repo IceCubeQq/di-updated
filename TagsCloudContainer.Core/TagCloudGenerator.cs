@@ -1,5 +1,5 @@
 ﻿using System.Drawing;
-using TagsCloudContainer.Abstractions;
+using TagsCloudContainer.Core.Abstractions;
 using TagsCloudVisualization;
 
 namespace TagsCloudContainer;
@@ -11,27 +11,27 @@ public class TagCloudGenerator
 
     private readonly ITextSource textSource;
     private readonly IWordsSplitter wordsSplitter;
-    private readonly IEnumerable<IWordFilter> filters;
+    private readonly IEnumerable<IWordsPreprocessor> preprocessors;
     private readonly IPainter painter;
     private readonly ICircularCloudLayouter layouter;
 
     public TagCloudGenerator(
         ITextSource textSource,
         IWordsSplitter wordsSplitter,
-        IEnumerable<IWordFilter> filters,
+        IEnumerable<IWordsPreprocessor> preprocessors,
         IPainter painter,
         ICircularCloudLayouter layouter)
     {
         this.textSource = textSource;
         this.wordsSplitter = wordsSplitter;
-        this.filters = filters;
+        this.preprocessors = preprocessors;
         this.painter = painter;
         this.layouter = layouter;
     }
 
-    public Bitmap Generate(int width, int height, Font font)
+    public Bitmap Generate(string inputPath, int width, int height, Font font)
     {
-        var frequency = CalculateFrequencies();
+        var frequency = CalculateFrequencies(inputPath);
 
         if (frequency.Count == 0)
             throw new InvalidOperationException("No valid words found in the source");
@@ -39,25 +39,29 @@ public class TagCloudGenerator
         return DrawCloud(frequency, width, height, font);
     }
 
-    private Dictionary<string, int> CalculateFrequencies()
+    private Dictionary<string, int> CalculateFrequencies(string inputPath)
     {
-        var lines = textSource.GetLines();
-        var frequencies = new Dictionary<string, int>();
+        var lines = textSource.GetLines(inputPath);
+        var words = wordsSplitter.Split(lines);
 
-        foreach (var word in wordsSplitter.Split(lines))
+        foreach (var preprocessor in preprocessors)
         {
-            var normalizedWord = word.ToLowerInvariant();
-
-            if (!filters.All(f => f.IsValid(normalizedWord)))
-                continue;
-
-            frequencies[normalizedWord] = frequencies.GetValueOrDefault(normalizedWord) + 1;
+            words = preprocessor.Prepare(words);
         }
 
-        return frequencies
-            .OrderByDescending(x => x.Value)
-            .Take(MaxWordsCount)
-            .ToDictionary(x => x.Key, x => x.Value);
+        var frequencies = new Dictionary<string, int>();
+        foreach (var word in words)
+        {
+            frequencies[word] = frequencies.GetValueOrDefault(word) + 1;
+        }
+
+        var top = new Dictionary<string, int>();
+        foreach (var pair in frequencies.OrderByDescending(x => x.Value).Take(MaxWordsCount))
+        {
+            top[pair.Key] = pair.Value;
+        }
+
+        return top;
     }
 
     private Bitmap DrawCloud(Dictionary<string, int> frequency, int width, int height, Font font)

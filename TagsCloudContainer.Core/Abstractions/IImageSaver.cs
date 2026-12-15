@@ -1,6 +1,6 @@
 ﻿using System.Drawing;
 
-namespace TagsCloudContainer.Abstractions;
+namespace TagsCloudContainer.Core.Abstractions;
 
 public interface IImageSaver
 {

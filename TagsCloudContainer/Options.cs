@@ -4,11 +4,6 @@ namespace TagsCloudContainer
 {
     public class Options
     {
-        private static readonly string projectDirectory = FindProjectDirectory();
-        private static readonly string solutionDirectory = Directory.GetParent(projectDirectory)?.FullName ?? projectDirectory;
-        public static readonly string documentsDir = Path.Combine(solutionDirectory, "Examples", "Documents");
-        public static readonly string imagesDir = Path.Combine(solutionDirectory, "Examples", "Images");
-
         [Option('i', "input", Required = true, HelpText = "Path to input file (.txt or .docx)")]
         public string InputPath { get; set; } = null!;
 
@@ -32,31 +27,14 @@ namespace TagsCloudContainer
 
         [Option("color", HelpText = "Solid color for all words (e.g., Red, Green, #FF0000)")]
         public string? Color { get; set; }
-        [Option("format", HelpText = "Force format: txt or prose")]
-        public string? Format { get; set; }
 
-        private static string FindProjectDirectory()
-        {
-            var directory = new DirectoryInfo(AppContext.BaseDirectory);
-            while (directory != null)
-            {
-                if (directory.GetFiles("*.csproj").Any())
-                    return directory.FullName;
-                directory = directory.Parent;
-            }
-            throw new DirectoryNotFoundException("Project directory not found");
-        }
 
         public string GetFullInputPath()
         {
-            if (Path.IsPathRooted(InputPath) || File.Exists(InputPath))
+            if (Path.IsPathRooted(InputPath))
                 return InputPath;
 
-            var fallbackPath = Path.Combine(documentsDir, InputPath);
-            if (File.Exists(fallbackPath))
-                return fallbackPath;
-
-            throw new FileNotFoundException($"Input file '{InputPath}' not found in current directory or in '{documentsDir}'");
+            return Path.GetFullPath(InputPath);
         }
 
         public string GetFullOutputPath()
@@ -64,8 +42,13 @@ namespace TagsCloudContainer
             if (Path.IsPathRooted(OutputPath))
                 return OutputPath;
 
-            Directory.CreateDirectory(imagesDir);
-            return Path.Combine(imagesDir, OutputPath);
+            var fullPath = Path.GetFullPath(OutputPath);
+
+            var directory = Path.GetDirectoryName(fullPath);
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+                Directory.CreateDirectory(directory);
+
+            return fullPath;
         }
     }
 }

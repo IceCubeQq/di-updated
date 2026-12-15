@@ -1,10 +1,11 @@
 ﻿using System.Drawing;
-using TagsCloudContainer.Abstractions;
+using TagsCloudContainer.Core.Abstractions;
 
-namespace TagsCloudContainer.Painters;
+namespace TagsCloudContainer.Core.Painters;
 
 public class GradientColorPainter : IPainter
 {
+    public string Name => "Gradient";
     public Color GetColor(int frequency, int maxFrequency)
     {
         //Чем чаще слово, тем краснее. Чем реже - тем синее.
